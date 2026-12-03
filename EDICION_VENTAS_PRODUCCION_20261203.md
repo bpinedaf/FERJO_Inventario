@@ -10,8 +10,8 @@
 - Respaldados en Drive privado los seis archivos productivos actuales y las propiedades del proyecto antes de integrar.
 - EdicionVentas.gs incorporado y Code.gs integrado sobre el código productivo ACTUAL, conservando CFG y Cotizaciones. No se copió la configuración ni los registros sintéticos de TEST.
 - Diagnóstico de esquema aprobado: 1612 filas de ventas, 12522 de detalle y 5403 de inventario. La consulta fue de lectura; no se editaron ventas ni se generaron cobros de prueba en producción.
-- Sheets API pendiente de habilitación en el proyecto Cloud productivo. Servicio seleccionado para aceptación de términos por el usuario. No habilitar la edición ni actualizar el despliegue hasta validar ese acceso.
-- API publicada todavía en versión 106; fusión y despliegue frontend pendientes.
+- Sheets API habilitada por el usuario. Validación del esquema y acceso API completada sin movimientos a las 12:47; propiedad FERJO_SALES_EDIT_ENABLED activada a las 12:48.
+- API productiva actualizada a versión 107 el 3 de diciembre a las 12:49 (Guatemala), conservando URL, identidad de ejecución y permisos. Frontend se publica mediante fusión del PR #2 a main.
 
 ## Habilitación
 
@@ -20,3 +20,5 @@ Añadir Sheets API, ejecutar `validarEdicionProduccion` y después `habilitarEdi
 ## Verificación y recuperación
 
 Verificar que el frontend productivo cargue el editor y use la API productiva, con lectura de una venta existente sin guardarla como prueba. Mantener Cotizaciones y caja. Para detener nuevas ediciones, poner FERJO_SALES_EDIT_ENABLED=false; preservar siempre el cálculo de ajustes de caja y las hojas de revisiones una vez que haya operaciones reales. No regresar a una versión que omita esos ajustes tras editar ventas reales.
+
+La comprobación productiva evita guardar revisiones de prueba sobre ventas reales. La aceptación de guardado, PDF, caja e historial se completó en TEST, incluida la revisión realizada por el usuario desde la interfaz.
