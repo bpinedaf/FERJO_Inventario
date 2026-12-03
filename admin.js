@@ -1298,6 +1298,8 @@ if (formCajaDiaria) {
       kpiCajaPagCredito    && (kpiCajaPagCredito.textContent    = Q_(comp.pagos_iniciales_credito_mixto));
       kpiCajaCobAdicional  && (kpiCajaCobAdicional.textContent  = Q_(comp.cobros_adicionales));
       kpiCajaAnulaciones   && (kpiCajaAnulaciones.textContent   = Q_(comp.reintegros_anulaciones_hoy));
+      const kpiEdiciones = document.getElementById('kpiCajaEdiciones');
+      if (kpiEdiciones) kpiEdiciones.textContent = Q_(comp.ajustes_edicion);
 
       cajaDiariaCards && (cajaDiariaCards.style.display = 'flex');
 
@@ -1603,6 +1605,18 @@ function renderDetalleVentaSeleccionada(venta) {
   }
 
   box.innerHTML = html;
+
+  // Acceso al editor aislado; el backend vuelve a validar el rol.
+  if (typeof hasRole === 'function' && hasRole(['admin','ventas'])) {
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.textContent = 'Editar venta';
+    edit.addEventListener('click', () => {
+      const tab = document.querySelector('[data-tab="ventas"]');
+      if (tab) tab.click();
+      document.dispatchEvent(new CustomEvent('ferjo:edit-sale', {detail:{id_venta:venta.id_venta}}));
+    });
+    box.querySelector('.detalle-venta-header').append(edit);
+  }
 
   // Enlazar botón "Ver comprobante"
   const btnComp = box.querySelector('#btnDetalleVerComprobante');
@@ -2964,3 +2978,4 @@ document.addEventListener('DOMContentLoaded', wireInventarioUI);
   };
 
 })();
+
