@@ -11,10 +11,13 @@ def integrate(source):
         raise ValueError('Code.gs ya está integrado; no aplicar dos veces')
     source = 'const FERJO_SALES_EDIT_INTEGRATION = 1;\n' + source
     for method, routes in [('Get', {'sale_edit_get':'saleEditGet_', 'sale_edit_history':'saleEditHistory_'}), ('Post', {'sale_edit_preview':'saleEditPreview_', 'sale_edit_save':'saleEditSave_', 'sale_edit_receipt':'saleEditReceipt_'})]:
-        pattern = r'(function do'+method+r'\(e\)\s*\{\s*const path\s*=[^;]+;)'
+        start = source.index('function do'+method+'(e)')
+        end = source.index('\n}', start)+2
+        block = source[start:end]
         additions = ''.join("\n  if (path === '%s') return %s(e);" % pair for pair in routes.items())
-        source, count = re.subn(pattern, lambda m: m[1]+additions, source)
+        block, count = re.subn(r'(const path\s*=[^;]+;)', lambda m: m[1]+additions, block)
         if count != 1: raise ValueError('Router '+method+' incompatible')
+        source = source[:start]+block+source[end:]
     # Guardar y consultar cambios bajo el mismo lock de venta/compra existentes.
     for name in ['paymentRegister_', 'saleCancel_', 'addMovement_', 'productUpsert_', 'cashCloseRegister_']:
         pattern = r'function '+name+r'\(e\)\s*\{'
@@ -41,6 +44,10 @@ def integrate(source):
         for func in functions:
             block = block.replace('return '+func+'(e);', 'return seLocked_(()=>'+func+'(e));')
         source = source[:start]+block+source[end:]
+    if 'function ferjoTestRouteGuard_' in source:
+        anchor = ' if(own.includes(p))return null;'
+        if source.count(anchor) != 1: raise ValueError('TEST guard incompatible')
+        source = source.replace(anchor, " if(['sale_edit_get','sale_edit_history','sale_edit_preview','sale_edit_save','sale_edit_receipt'].includes(p))return null;\n"+anchor)
     return source
 
 if __name__ == '__main__':

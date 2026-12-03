@@ -72,3 +72,9 @@ test('dos revisiones de venta vieja preservan caja histórica y netean solo fluj
 test('schema incompleto falla antes de tocar datos',()=>{const f=fixture();f.tables.ventas.head[V.indexOf('ganancia_total')]='otra_columna';const before=f.snapshot();assert.equal(f.load().ok,false);assert.equal(f.snapshot(),before);});
 test('pagos históricos incongruentes requieren conciliación',()=>{const f=fixture();f.tables.cobros.rows[0][C.indexOf('monto')]=80;const before=f.snapshot();assert.equal(f.call('saleEditSave_',f.body()).ok,false);assert.equal(f.snapshot(),before);});
 test('bandera apagada impide lectura y guardado del editor',()=>{const f=fixture();const b=f.body(),before=f.snapshot();f.context.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'false'})};assert.equal(f.load().ok,false);assert.equal(f.call('saleEditSave_',b).ok,false);assert.equal(f.snapshot(),before);});
+
+test('integrador conserva rutas previas y adapta guard TEST para vendedores',()=>{
+ const source=fs.readFileSync(root+'/tests/fixtures/legacy-cash-contract.gs','utf8').replace('function doGet(e){',"function doGet(e){\n const testDenied=ferjoTestRouteGuard_(e,'GET');if(testDenied)return testDenied;\n const cotPath=e.parameter.path;\n if(cotPath==='quotation_get')return quotationGet_(e);")+"\nfunction ferjoTestRouteGuard_(e,method){\n const p=e.parameter.path; const own=[];\n if(own.includes(p))return null;\n return null;\n}\n";
+ const result=require('child_process').execFileSync('python3',['-c',`import sys;from importlib.machinery import SourceFileLoader;m=SourceFileLoader('integration','${root}/tools/integrate-sales-edits.py').load_module();print(m.integrate(sys.stdin.read()))`],{input:source,encoding:'utf8'});
+ assert.match(result,/quotation_get/);assert.match(result,/if \(path === 'sale_edit_save'\)/);assert.match(result,/if\(\['sale_edit_get','sale_edit_history','sale_edit_preview','sale_edit_save','sale_edit_receipt'\]\.includes\(p\)\)return null;/);
+});

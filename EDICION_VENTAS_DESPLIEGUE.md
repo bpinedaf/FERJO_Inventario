@@ -35,3 +35,9 @@ Requiere Node.js y Python 3. Ejecutar `node --test tests/sales-edits.test.cjs`. 
 ## Publicación posterior
 
 Respaldar código y propiedades productivos actuales; repetir la integración sobre ese código actual, conservando Cotizaciones. Incorporar módulo, habilitar la propiedad, publicar nueva versión del despliegue existente y publicar frontend compatible solo después de validar TEST. No cambiar identidad del despliegue ni permisos de carpetas. Deshabilitar la propiedad detiene nuevas ediciones; conservar siempre las funciones y el registro de ajustes de caja de revisiones existentes, incluso si se retira la interfaz.
+
+## Avance de integración — 3 de diciembre de 2026
+
+Acceso recuperado con bpinedaf.apps@gmail.com sin cerrar la cuenta de CSConnexions. Incorporados EdicionVentas.gs, integración de Code.gs y diagnóstico en el proyecto TEST; todavía sin habilitar propiedad ni publicar nueva versión. Cotizaciones conservado. El diagnóstico real confirmó los encabezados y tamaños de tablas; Sheets API rechazó el batch vacío con 403 porque no está habilitada en el proyecto Cloud TEST. Pendiente autorización para añadir el servicio, cuyo diálogo incluye aceptación de términos de Google. No se han realizado revisiones de ventas reales ni modificado producción.
+
+El integrador ahora acepta routers con rutas previas de Cotizaciones y el guard de TEST, conservándolos. Sus rutas nuevas aplican autenticación y rol dentro de cada endpoint. El archivo TestEdicionVentas.gs solo se instala en TEST.
