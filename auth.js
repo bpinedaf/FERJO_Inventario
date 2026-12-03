@@ -57,41 +57,38 @@ let _refreshPromise = null;
 
 function refreshIdTokenSilently_(){
   if (_refreshPromise) return _refreshPromise;
-
-  _refreshPromise = new Promise((resolve, reject) => {
-    if (!window.google || !google.accounts || !google.accounts.id) {
-      _refreshPromise = null;
-      return reject(new Error('GIS no cargado'));
-    }
-
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    return Promise.reject(new Error('GIS no cargado'));
+  }
+  const attempt = new Promise((resolve, reject) => {
     const before = sessionStorage.getItem('FERJO_ID_TOKEN') || '';
-
-    google.accounts.id.prompt((notification) => {
-      // Si no se pudo mostrar/emitir (ej. no hay sesión), salir ya.
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        _refreshPromise = null;
-        return reject(new Error('No se pudo refrescar en silencio'));
-      }
-
-      // Esperar a que onCredentialResponse guarde un token nuevo
-      setTimeout(() => {
-        const after = sessionStorage.getItem('FERJO_ID_TOKEN') || '';
-        _refreshPromise = null;
-
-        // si cambió, bien
-        if (after && after !== before) return resolve(after);
-
-        // si no cambió pero al menos no expira pronto, también sirve
-        if (after && typeof tokenExpiringSoon_ === 'function' && !tokenExpiringSoon_(after, 300)) {
-          return resolve(after);
+    let settled = false;
+    const finish = (err, token) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(deadline);
+      err ? reject(err) : resolve(token);
+    };
+    // Google/FedCM no siempre invoca el callback de prompt.
+    const deadline = setTimeout(() => finish(new Error('La sesión no pudo renovarse a tiempo')), 10000);
+    try {
+      google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          return finish(new Error('No se pudo refrescar en silencio'));
         }
-
-        return reject(new Error('Refresh no retornó token nuevo'));
-      }, 900);
-    });
+        setTimeout(() => {
+          const after = sessionStorage.getItem('FERJO_ID_TOKEN') || '';
+          if (after && after !== before) return finish(null, after);
+          if (after && !tokenExpiringSoon_(after, 300)) return finish(null, after);
+          finish(new Error('Refresh no retornó token nuevo'));
+        }, 900);
+      });
+    } catch (err) { finish(err); }
   });
-
-  return _refreshPromise;
+  _refreshPromise = attempt;
+  const release = () => { if (_refreshPromise === attempt) _refreshPromise = null; };
+  attempt.then(release, release);
+  return attempt;
 }
 
 
@@ -206,4 +203,5 @@ window.getToken = getToken;
 window.showProtectedUI = showProtectedUI;
 window.ensureFreshToken_ = ensureFreshToken_;
 window.refreshIdTokenSilently_ = refreshIdTokenSilently_;
+
 

@@ -27,3 +27,9 @@ Los tokens de sesión se excluyen del hash de la solicitud comercial: renovar el
 PDF de prueba: https://drive.google.com/file/d/1-t_1STjGBuUKzzZADhlBcCSyCedu4Ud1/view?pli=1
 
 La apertura directa del endpoint TEST en el navegador con múltiples cuentas redirigió a /macros/u/1 y mostró 404. La validación HTTP con token real, CORS, UI y sesiones concurrentes sigue pendiente; no se considera cubierta por las invocaciones del editor. No publicar producción ni fusionar PR hasta completar esas comprobaciones.
+
+## Corrección de espera indefinida en interfaz
+
+El usuario confirmó carga HTTP del fixture desde la vista previa tras seleccionar API TEST y actualizar sus roles en Usuarios TEST. Al pulsar Revisar cambios, el registro de ejecuciones no mostró un POST nuevo. Se corrigió una espera potencialmente indefinida en refreshIdTokenSilently_: ahora finaliza a los 10 segundos aunque Google no invoque el callback, libera el intento compartido y permite un nuevo intento. Las solicitudes de edición tienen además cancelación a los 90 segundos, conservando el request_id de guardados inciertos. Un aviso junto a los botones refleja el estado sin obligar a subir al inicio del editor.
+
+54 pruebas locales aprobadas, incluidas ausencia de callback, excepción síncrona, prompt omitido, sesión vigente, cancelación de petición y recuperación. La prueba UI de ampliar a cinco unidades a Q50 con Q150 adicionales debe producir total Q250, pagado Q250 y saldo Q0; pendiente de repetir tras actualizar la vista previa.
