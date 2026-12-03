@@ -10,7 +10,11 @@ Fecha: 3 de diciembre de 2026. Producción sin cambios y PR #2 en borrador.
 - Reenvío de la misma solicitud desde una ejecución nueva devuelve duplicate=true.
 - Revisión 2: ampliación a Q200 conservando Q150 pagados y Q50 de deuda, aprobada.
 - Revisión 3: devolución real de Q50; total final Q100, pagado Q100 y saldo Q0, aprobada.
-- Pendiente finalizar conciliación y PDF en TEST; no se ha publicado nueva versión de la API TEST.
+- Inventario final: 20 unidades, igual a la existencia inicial; tres revisiones conservadas.
+- Caja real del 3 de diciembre: cobros adicionales Q50, ajustes de edición −Q50, efectivo esperado Q0.
+- PDF real generado y abierto: total Q100, dos unidades de Q50; acceso con enlace verificado en Drive.
+- Propiedad FERJO_SALES_EDIT_ENABLED=true únicamente en TEST.
+- Despliegue TEST existente actualizado a versión 7, misma URL y permisos, 3 de diciembre a las 11:01 (Guatemala).
 
 Fixture de integración: VTA-SE-TEST-1796316846875. Los registros y productos con prefijos VTA-SE-TEST / SE-TEST son sintéticos; se conservan como evidencia exclusivamente en TEST.
 
@@ -19,3 +23,7 @@ La prueba inicial que ejecutaba varias peticiones dentro de una misma ejecución
 La vista previa https://deploy-preview-2--ferjo-system.netlify.app/ está configurada, en el navegador integrado, con la API TEST. Google rechaza el inicio de sesión con origin_mismatch: registrar ese origen exacto en el cliente OAuth 852782550488-5k5d6gj1fn7q7sbqdn7l532r7pgo5r2t.apps.googleusercontent.com. Google Cloud Console no está disponible desde la sesión integrada; no se cambió su configuración OAuth.
 
 Los tokens de sesión se excluyen del hash de la solicitud comercial: renovar el token no impide recuperar un commit previo con el mismo request_id. El usuario autenticado sigue formando parte del hash y de la verificación de autoría.
+
+PDF de prueba: https://drive.google.com/file/d/1-t_1STjGBuUKzzZADhlBcCSyCedu4Ud1/view?pli=1
+
+La apertura directa del endpoint TEST en el navegador con múltiples cuentas redirigió a /macros/u/1 y mostró 404. La validación HTTP con token real, CORS, UI y sesiones concurrentes sigue pendiente; no se considera cubierta por las invocaciones del editor. No publicar producción ni fusionar PR hasta completar esas comprobaciones.
