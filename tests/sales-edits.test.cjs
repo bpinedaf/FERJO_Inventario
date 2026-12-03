@@ -10,7 +10,7 @@ const M=['id_movimiento','fecha','tipo','id_del_articulo','cantidad','costo_unit
 const day='2026-12-03',yesterday='2026-12-02',now=day+'T10:00:00';
 function fixture({type='contado',total=100,paid=100,date=day,stock=20,unit=50}={}){
  let nextId=1,locked=false,sequence=0,batchCalls=0,failure='',beforeCommit=null;let tables={};const clone=x=>structuredClone(x);
- const row=(h,o)=>h.map(k=>o[k]??'');function add(name,head,objects){tables[name]={id:nextId++,head,rows:objects.map(x=>row(head,x))};}
+ const row=(h,o)=>h.map(k=>o[k]??'');function add(name,head,objects){tables[name]={id:nextId++,head:[...head],rows:objects.map(x=>row(head,x))};}
  add('ventas',V,[{id_venta:'VTA-1',fecha:date+'T09:00:00',cliente_nombre:'Cliente TEST',id_cliente:'CLI-1',tipo_venta:type,forma_pago:'efectivo',total_bruto:total,total_neto:total,saldo_pendiente:total-paid,estado:paid===total?'PAGADO':paid?'PARCIAL':'PENDIENTE',usuario:'ventas@example.invalid',doc_url:'https://drive.google.com/file/d/original/view',created_at:date,updated_at:date,descuento_porcentaje:0,descuento_venta_monto:0,ganancia_total:60}]);
  add('ventas_detalle',D,[{id_venta:'VTA-1',linea:1,id_del_articulo:'A',nombre:'Artículo A',cantidad:total/unit,costo_unitario:20,precio_sugerido:unit,precio_unitario:unit,subtotal:total,created_at:date,ganancia_unitaria:60,ganancia_extra_unitaria:0}]);
  add('cobros',C,paid?[{id_pago:'PAG-1',id_venta:'VTA-1',fecha:date+'T09:00:00',created_at:date+'T09:00:00',monto:paid,forma_pago:'efectivo',usuario:'ventas@example.invalid'}]:[]);
@@ -78,3 +78,7 @@ test('integrador conserva rutas previas y adapta guard TEST para vendedores',()=
  const result=require('child_process').execFileSync('python3',['-c',`import sys;from importlib.machinery import SourceFileLoader;m=SourceFileLoader('integration','${root}/tools/integrate-sales-edits.py').load_module();print(m.integrate(sys.stdin.read()))`],{input:source,encoding:'utf8'});
  assert.match(result,/quotation_get/);assert.match(result,/if \(path === 'sale_edit_save'\)/);assert.match(result,/if\(\['sale_edit_get','sale_edit_history','sale_edit_preview','sale_edit_save','sale_edit_receipt'\]\.includes\(p\)\)return null;/);
 });
+
+test('filas vacías de inventario no son códigos duplicados',()=>{const f=fixture();f.tables.Base_Inventario.rows.push([],[]);ok(f.call('saleEditPreview_',f.body()));});
+
+test('renovar token de sesion no invalida reintento idempotente',()=>{const f=fixture(),b=f.body({token:'old-test-token'});ok(f.call('saleEditSave_',b));assert.equal(ok(f.call('saleEditSave_',{...b,token:'new-test-token'})).duplicate,true);assert.equal(f.calls,1);});

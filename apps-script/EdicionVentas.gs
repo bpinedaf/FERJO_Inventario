@@ -46,7 +46,7 @@ function sePlan_(s,b,ctx,now,revisionId){
  const pct=seNumber_(b.descuento_porcentaje,'Descuento global',0,100);
  const oldMap=new Map(),qtyOld=new Map();s.details.forEach(it=>{const code=String(seGet_(it,'id_del_articulo'));const qty=seNumber_(seGet_(it,'cantidad'),'Cantidad histórica',0.001,1000000);qtyOld.set(code,(qtyOld.get(code)||0)+qty);if(oldMap.has(code))throw Error('Detalle histórico duplicado; requiere conciliación.');oldMap.set(code,it);});
  if(!s.details.length)throw Error('Venta sin detalle histórico; requiere conciliación.');
- const catalog=new Map();s.products.forEach(p=>{const code=String(seGet_(p,'id_del_articulo'));if(catalog.has(code))throw Error('Código de inventario duplicado: '+code);catalog.set(code,p);});
+ const catalog=new Map();s.products.forEach(p=>{const code=String(seGet_(p,'id_del_articulo')||'').trim();if(!code)return;if(catalog.has(code))throw Error('Código de inventario duplicado: '+code);catalog.set(code,p);});
  const seen=new Set(),items=[];let sub=0,lineDiscount=0,profit=0;
  source.forEach((it,i)=>{
   const code=seText_(it.id_del_articulo,100),product=catalog.get(code),prev=oldMap.get(code);if(!product)throw Error('Producto no encontrado: '+code);if(seen.has(code))throw Error('Artículo duplicado: '+code);seen.add(code);
@@ -133,7 +133,8 @@ function seBatch_(requests){
 }
 function saleEditSave_(e){return seResponse_(()=>{seEnabled_();const ctx=seAuth_(e),b=seBody_(e);return seLocked_(()=>{
  const id=seText_(b.id_venta,100),request=seText_(b.request_id,100);if(!/^[a-zA-Z0-9_-]{16,100}$/.test(request))throw Error('request_id válido requerido.');
- const s=seLoad_(id),hash=seHash_({email:ctx.email,body:b}),previous=s.revisions.find(x=>x.request_id===request);
+ const s=seLoad_(id),requestBody={...b};delete requestBody.token;delete requestBody.id_token;delete requestBody.credential;
+ const hash=seHash_({email:ctx.email,body:requestBody}),previous=s.revisions.find(x=>x.request_id===request);
  if(previous){if(previous.usuario!==ctx.email||previous.request_hash!==hash)throw Error('request_id reutilizado con otros datos.');return {ok:true,...JSON.parse(previous.resumen_json),doc_url:previous.doc_url||'',duplicate:true};}
  const revisionId='REV-'+Utilities.getUuid(),plan=seBuildPlan_(s,b,ctx,revisionId),requests=[];
  const rev=seNewTable_(s,requests,s.r,SE_REV_HEAD,1),ledger=seNewTable_(s,requests,s.a,SE_LEDGER_HEAD,2);
